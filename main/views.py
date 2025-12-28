@@ -1,6 +1,7 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.shortcuts import render
 from django.utils import timezone
+from main.models import Votes
 
 
 def index_page(request: WSGIRequest):
@@ -11,7 +12,14 @@ def index_page(request: WSGIRequest):
 
 
 def votes_page(request: WSGIRequest):
-    raise NotImplementedError
+    context = {
+        'pagename': "Список голосований"
+    }
+    soft_obj=Votes(title="Тестовое голосование", description="Это голосование сделано для проверки работососоности кода")
+    soft_obj.save()
+    all_obj=Votes.objects.all()
+    context['votes']=all_obj
+    return render(request, 'pages/votes2.html', context)
 
 
 def login_page(request: WSGIRequest):
