@@ -1,5 +1,6 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.shortcuts import render
+from django.utils import timezone
 
 
 def index_page(request: WSGIRequest):
@@ -7,6 +8,10 @@ def index_page(request: WSGIRequest):
         'pagename': "Главная"
     }
     return render(request, 'pages/index.html', context)
+
+
+def votes_page(request: WSGIRequest):
+    raise NotImplementedError
 
 
 def login_page(request: WSGIRequest):
