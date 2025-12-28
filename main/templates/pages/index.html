@@ -28,6 +28,8 @@
             padding: 8px;
             border-radius: 4px;
             transition: background 0.3s, color 0.3s;
+            display: inline-block; /* Ensure padding works */
+            margin: 5px 0; /* Add some space between links */
         }
         a:hover {
             background-color: #008CBA;
@@ -53,15 +55,12 @@
 
     <div>
         <div class="content">
-            <a href="/login_page/">Авторизация</a> <br>
-            <a href="/registration_page/">Регистрация</a>
             <h1>Welcome!</h1>
+            <a href="/login_page/">Авторизация</a> <br>
+            <a href="/registration_page/">Регистрация</a> <br>
+            <a href="/votes_page/">Просмотр существующих голососваний</a> <!-- Made sure the link to votes_page is here -->
             <hr>
             <p>Это маленький и очень простой сайт</p>
-            <ul>
-                <li>Автор: {{ author }}</li>
-                <li>Количество страниц: {{ pages }}</li>
-            </ul>
         </div>
     </div>
 {% endblock %}
