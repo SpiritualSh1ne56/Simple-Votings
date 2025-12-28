@@ -1,10 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base/base.html' %}
 
-</body>
-</html>
+{% block content %}
+    <div class="content center">
+        <h1>Опрос 1</h1>
+        <hr>
+        <form method="POST">
+            {% csrf_token %}
+            <p>Какой ваш любимый цвет?</p>
+            <label>
+                <input type="radio" name="answer" value="red" required> Красный
+            </label><br>
+            <label>
+                <input type="radio" name="answer" value="blue" required> Синий
+            </label><br>
+            <button type="submit">Сохранить ответ</button>
+        </form>
+        <hr>
+        <a href="{% url 'index' %}">Вернуться на главную страницу</a>
+    </div>
+{% endblock %}

@@ -15,3 +15,5 @@ def login_page(request: WSGIRequest):
 
 def registration_page(request: WSGIRequest):
     raise NotImplementedError
+def vote_1(request):
+    return render(request, 'pages/vote_1.html')
