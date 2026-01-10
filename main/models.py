@@ -25,4 +25,4 @@ class Variant(models.Model):
 
 class UserVote(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
-    vote = models.ForeignKey(Votes, on_delete=models.CASCADE)
+    variant = models.ForeignKey(Variant, on_delete=models.CASCADE)
