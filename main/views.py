@@ -73,3 +73,14 @@ def vote_1(request):
             obj.votes_against += 1
         obj.save()
     return render(request, 'pages/vote_1.html')
+
+def make_votes(request):
+    if request.method == 'POST':
+        selected_chocice = request.POST.get('answer')
+        obj = Votes.objects.get(id=1)
+        if selected_chocice == "red":
+            obj.votes_for += 1
+        if selected_chocice == "blue":
+            obj.votes_against += 1
+        obj.save()
+    return render(request, 'pages/make_votes.html')
