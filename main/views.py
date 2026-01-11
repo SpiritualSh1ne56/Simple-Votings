@@ -73,3 +73,8 @@ def vote_1(request):
             obj.votes_against += 1
         obj.save()
     return render(request, 'pages/vote_1.html')
+
+def vote_1_results_page(request: WSGIRequest):
+    context = {}
+
+    return render(request, 'pages/vote_1_results.html', context)

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Результаты тестового голосования</title>
+</head>
+<body>
+{% for vote in votes %}
+    {{ vote.votes_for }} , {{ vote.votes_against }}
+{% endfor %}
+</body>
+</html>
