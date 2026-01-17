@@ -3,7 +3,7 @@
 {% block content %}
     <div class="content center">
         <h1>Опрос 1</h1>
-        <a href="/vote_1_results_page/">Результаты голосоваия</a>
+        <a href="{% url 'vote_1_results' %}">Результаты голосоваия</a>
         <hr>
         <form method="POST">
             {% csrf_token %}

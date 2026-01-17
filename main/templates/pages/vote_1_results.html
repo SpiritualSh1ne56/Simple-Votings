@@ -3,10 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <title>Результаты тестового голосования</title>
+    <style>
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            margin: 10px 0;
+        }
+    </style>
 </head>
 <body>
-{% for vote in votes %}
-    {{ vote.votes_for }} , {{ vote.votes_against }}
-{% endfor %}
+    <h2>Результаты голосования</h2>
+    <ul>
+        {% for vote in votes %}
+            <li>
+<!--                Пользователь: {{ vote.user.username }}-->
+<!--                Выбрал:-->
+<!--                {% if vote.votes_for %}-->
+<!--                    <span style="color: red;">Красный</span>-->
+<!--                {% elif vote.votes_against %}-->
+<!--                    <span style="color: blue;">Синий</span>-->
+<!--                {% else %}-->
+<!--                    Не определил выбор-->
+<!--                {% endif %}-->
+<!--                в {{ vote.dt|date:"d.m.Y H:i" }}-->
+                Красный - {{ vote.votes_for }}
+                Синий - {{ vote.votes_against }}
+            </li>
+        {% empty %}
+            <li>Голосов пока нет</li>
+        {% endfor %}
+    </ul>
 </body>
 </html>
