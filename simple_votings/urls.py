@@ -13,4 +13,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('vote/1/', views.make_votes, name='vote_1'),
     path('make/votes/', views.make_votes, name='make_votes'),
+    path("make_votes_page/", views.make_votes_page, name="make_votes_page"),
+    path("votes_page/", views.votes_page, name="votes_page"),
 ]
