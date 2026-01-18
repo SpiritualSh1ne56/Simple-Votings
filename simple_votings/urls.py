@@ -7,7 +7,7 @@ from django.contrib.auth import views as auth_views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index_page, name='index'),
-    path('registration/', views.registration_page, name='registration'),
+    path('register/', views.registration_page, name='register'),
     path('login/', views.login_page, name='login'),
     path('votes_page/', views.votes_page, name='votes'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
