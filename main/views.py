@@ -1,5 +1,6 @@
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.handlers.wsgi import WSGIRequest
 from django.shortcuts import render, redirect
@@ -78,6 +79,14 @@ def vote_1(request):
             obj.votes_against += 1
         obj.save()
     return render(request, 'pages/vote_1.html')
+
+@login_required
+def vote_1_results_page(request):
+    request.user
+    votes = Votes.objects.all()
+    return render(request, 'pages/vote_1_results.html', { 'votes': votes })
+
+
 
 def make_votes(request):
     if request.method == 'POST':
