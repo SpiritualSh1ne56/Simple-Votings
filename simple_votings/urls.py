@@ -11,6 +11,8 @@ urlpatterns = [
     path('login/', views.login_page, name='login'),
     path('votes_page/', views.votes_page, name='votes'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('vote/1/', views.vote_1, name='vote_1'),
-    path('vote_1_results/', views.vote_1_results_page, name='vote_1_results'),
+    path('vote/1/', views.make_votes, name='vote_1'),
+    path('make/votes/', views.make_votes, name='make_votes'),
+    path("make_votes_page/", views.make_votes_page, name="make_votes_page"),
+    path("votes_page/", views.votes_page, name="votes_page"),
 ]

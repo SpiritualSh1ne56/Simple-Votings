@@ -1,0 +1,230 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .content {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            margin: auto;
+            padding: 20px 30px;
+        }
+        h1 {
+            color: #4CAF50;
+            margin-top: 0;
+        }
+        a {
+            color: #008CBA;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 4px;
+            transition: background 0.3s, color 0.3s;
+            display: inline-block;
+            margin: 3px 5px 3px 0;
+        }
+        a:hover {
+            background-color: #008CBA;
+            color: #fff;
+        }
+        hr {
+            border: none;
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 15px 0 25px;
+        }
+
+        /* -------- форма создания опроса -------- */
+        form {
+            text-align: left;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+        .option-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .option-row input[type="text"] {
+            flex: 1;
+        }
+        .remove-option {
+            background: #e57373;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            line-height: 1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .remove-option:hover {
+            background: #d32f2f;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        .btn-secondary {
+            background-color: #008CBA;
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        .btn-secondary:hover {
+            background-color: #0077a3;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .radio-group label {
+            font-weight: normal;
+        }
+    </style>
+
+    <div>
+        <div class="content">
+            <!-- Небольшая навигация -->
+            <div>
+                <a href="/">На главную</a>
+                <a href="/login/">Авторизация</a>
+                <a href="/registration_page/">Регистрация</a>
+                <a href="/votes_page/">Список голосований</a>
+            </div>
+            <hr>
+
+            <h1>Создание голосования</h1>
+            <p>Заполните форму ниже, чтобы создать новый опрос.</p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Тема / вопрос опроса -->
+                <div class="form-group">
+                    <label for="question">Тема опроса</label>
+                    <input type="text" id="question" name="question"
+                           placeholder="Например: Какой язык программирования вы предпочитаете?"
+                           required>
+                </div>
+
+                <!-- Варианты ответов (динамический список) -->
+                <div class="form-group">
+                    <label>Варианты ответов</label>
+
+                    <div id="options-container">
+                        <div class="option-row">
+                            <input type="text" name="options[]" placeholder="Вариант 1" required>
+                            <button type="button" class="remove-option" title="Удалить вариант">&times;</button>
+                        </div>
+                        <div class="option-row">
+                            <input type="text" name="options[]" placeholder="Вариант 2" required>
+                            <button type="button" class="remove-option" title="Удалить вариант">&times;</button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="add-option" class="btn-secondary">
+                        Добавить вариант
+                    </button>
+                    <small style="display:block;margin-top:4px;color:#666;">
+                        Минимум два варианта ответа.
+                    </small>
+                </div>
+
+                <!-- Сколько вариантов можно выбрать -->
+                <div class="form-group">
+                    <label>Сколько вариантов может выбрать пользователь?</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="selection_type" value="single" checked>
+                            Только один вариант
+                        </label>
+                        <label>
+                            <input type="radio" name="selection_type" value="multiple">
+                            Несколько вариантов
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Сохранить опрос</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Логика добавления/удаления вариантов ответа
+        document.addEventListener('DOMContentLoaded', function () {
+            const optionsContainer = document.getElementById('options-container');
+            const addBtn = document.getElementById('add-option');
+
+            function updatePlaceholders() {
+                const inputs = optionsContainer.querySelectorAll('.option-row input[type="text"]');
+                inputs.forEach((input, index) => {
+                    input.placeholder = 'Вариант ' + (index + 1);
+                });
+            }
+
+            addBtn.addEventListener('click', function () {
+                const row = document.createElement('div');
+                row.className = 'option-row';
+                row.innerHTML = `
+                    <input type="text" name="options[]" placeholder="Вариант" required>
+                    <button type="button" class="remove-option" title="Удалить вариант">&times;</button>
+                `;
+                optionsContainer.appendChild(row);
+                updatePlaceholders();
+            });
+
+            optionsContainer.addEventListener('click', function (e) {
+                if (e.target.classList.contains('remove-option')) {
+                    const rows = optionsContainer.querySelectorAll('.option-row');
+                    if (rows.length <= 2) {
+                        alert('В опросе должно быть минимум два варианта ответа.');
+                        return;
+                    }
+                    e.target.parentElement.remove();
+                    updatePlaceholders();
+                }
+            });
+        });
+    </script>
+
+{% endblock %}
