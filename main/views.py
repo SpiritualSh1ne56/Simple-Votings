@@ -24,8 +24,8 @@ def votes_page(request: WSGIRequest):
     context = {
         'pagename': "Список голосований"
     }
-    #soft_obj=Votes(title="Тестовое голосование", description="Это голосование сделано для проверки работососоности кода")
-    #soft_obj.save()
+    soft_obj=Votes(title="Тестовое голосование", description="Это голосование сделано для проверки работососоности кода")
+    soft_obj.save()
     all_obj=Votes.objects.all()
     context['votes']=all_obj
     return render(request, 'pages/votes2.html', context)
@@ -97,8 +97,7 @@ def vote_1(request, vote_id):
 
 @login_required
 def vote_1_results_page(request):
-    request.user
-    votes = Votes.objects.all()
+    votes = Variants.objects.all()
     return render(request, 'pages/vote_1_results.html', { 'votes': votes })
 
 

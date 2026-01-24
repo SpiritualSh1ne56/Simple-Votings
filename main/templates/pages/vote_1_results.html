@@ -16,23 +16,10 @@
 <body>
     <h2>Результаты голосования</h2>
     <ul>
-        {% for vote in votes %}
+        {% for vot in votes %}
             <li>
-<!--                Пользователь: {{ vote.user.username }}-->
-<!--                Выбрал:-->
-<!--                {% if vote.votes_for %}-->
-<!--                    <span style="color: red;">Красный</span>-->
-<!--                {% elif vote.votes_against %}-->
-<!--                    <span style="color: blue;">Синий</span>-->
-<!--                {% else %}-->
-<!--                    Не определил выбор-->
-<!--                {% endif %}-->
-<!--                в {{ vote.dt|date:"d.m.Y H:i" }}-->
-                Красный - {{ vote.votes_for }}
-                Синий - {{ vote.votes_against }}
+                Пользователь {{ vot.user }} выбрал {{ vot.vote }} в голосовании <<{{ vot.name }}>>
             </li>
-        {% empty %}
-            <li>Голосов пока нет</li>
         {% endfor %}
     </ul>
 </body>
