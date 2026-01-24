@@ -39,3 +39,8 @@ class Votes(models.Model):
     description=models.CharField(max_length=512, default="Пусто")
     votes_for = models.IntegerField(default=0)
     votes_against = models.IntegerField(default=0)
+
+class Variants(models.Model):
+    name = models.CharField(max_length=100)
+    vote = models.ForeignKey(Votes, on_delete=models.CASCADE, default=1)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=1)

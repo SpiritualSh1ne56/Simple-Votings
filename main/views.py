@@ -8,7 +8,7 @@ from django.utils import timezone
 from main.models import Votes, Profile
 from django.db import models
 from django.shortcuts import render, redirect
-from .models import Poll, Choice
+from .models import Poll, Choice, Variants
 def votes_page(request):
     polls = Poll.objects.all().order_by("-created_at")
     return render(request, "votes_page.html", {"polls": polls})
@@ -24,8 +24,8 @@ def votes_page(request: WSGIRequest):
     context = {
         'pagename': "Список голосований"
     }
-    soft_obj=Votes(title="Тестовое голосование", description="Это голосование сделано для проверки работососоности кода")
-    soft_obj.save()
+    #soft_obj=Votes(title="Тестовое голосование", description="Это голосование сделано для проверки работососоности кода")
+    #soft_obj.save()
     all_obj=Votes.objects.all()
     context['votes']=all_obj
     return render(request, 'pages/votes2.html', context)
@@ -69,16 +69,31 @@ def registration_page(request: WSGIRequest):
     return render(request, 'registration/register.html')
 
 
-def vote_1(request):
+def vote_1(request, vote_id):
+    try:
+        obj = Votes.objects.get(id=vote_id)
+    except Votes.DoesNotExist:
+        return render(request, '404.html')  # Ошибка, если голосование не найдено
+
     if request.method == 'POST':
-        selected_chocice = request.POST.get('answer')
-        obj = Votes.objects.get(id=1)
-        if selected_chocice == "red":
+        selected_choice = request.POST.get('answer')
+
+        if request.user.is_authenticated:
+            user = request.user
+
+        if selected_choice == "red":
             obj.votes_for += 1
-        if selected_chocice == "blue":
+            soft_obj = Variants(name=obj.title, user=user, vote=obj)
+            soft_obj.save()
+        elif selected_choice == "blue":
             obj.votes_against += 1
+            soft_obj = Variants(name=obj.title, user=user, vote=obj)
+            soft_obj.save()
         obj.save()
-    return render(request, 'pages/vote_1.html')
+        return redirect('http://127.0.0.1:8000/vote_1_results/', vote_id=vote_id)
+
+    return render(request, 'pages/vote_1.html', {'vote': obj})
+
 
 @login_required
 def vote_1_results_page(request):
