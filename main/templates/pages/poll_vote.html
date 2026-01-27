@@ -1,0 +1,46 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="card">
+    <div class="card-header">
+      <h3>{{ poll.question }}</h3>
+    </div>
+    <div class="card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" action="{% url 'poll_vote' poll.id %}">
+        {% csrf_token %}
+
+        {% if poll.allow_multiple %}
+          <p class="text-muted">✅ Можно выбрать несколько вариантов</p>
+          {% for choice in choices %}
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="choice" id="c{{ choice.id }}" value="{{ choice.id }}">
+              <label class="form-check-label" for="c{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">🔘 Выберите один вариант</p>
+          {% for choice in choices %}
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="choice" id="c{{ choice.id }}" value="{{ choice.id }}" required>
+              <label class="form-check-label" for="c{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+          {% endfor %}
+        {% endif %}
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-success">Проголосовать</button>
+          <a href="{% url 'poll_results' poll.id %}" class="btn btn-info">
+            <i class="bi bi-bar-chart"></i> Посмотреть результаты
+          </a>
+          <a href="{% url 'votes_page' %}" class="btn btn-secondary">К списку опросов</a>
+        </div>
+{% endblock %}

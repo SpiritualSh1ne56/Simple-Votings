@@ -9,6 +9,7 @@ from main.models import Votes, Profile
 from django.db import models
 from django.shortcuts import render, redirect
 from .models import Poll, Choice, Variants
+from django.shortcuts import render, get_object_or_404, redirect
 def votes_page(request):
     polls = Poll.objects.all().order_by("-created_at")
     return render(request, "votes_page.html", {"polls": polls})
@@ -22,14 +23,42 @@ def index_page(request: WSGIRequest):
 
 def votes_page(request: WSGIRequest):
     context = {
-        'pagename': "Список голосований"
+        'pagename': "Список голосований",
+        'polls': Poll.objects.all().prefetch_related('choices')  # Оптимизация запросов
     }
-    soft_obj=Votes(title="Тестовое голосование", description="Это голосование сделано для проверки работососоности кода")
-    soft_obj.save()
-    all_obj=Votes.objects.all()
-    context['votes']=all_obj
     return render(request, 'pages/votes2.html', context)
 
+
+def poll_vote_view(request, poll_id):
+    poll = get_object_or_404(Poll, pk=poll_id)
+
+    if request.method == 'POST':
+        selected_choices = request.POST.getlist('choice')
+
+        if not selected_choices:
+            messages.error(request, 'Пожалуйста, выберите хотя бы один вариант.')
+            return redirect('poll_vote', poll_id=poll_id)
+
+        if not poll.allow_multiple and len(selected_choices) > 1:
+            messages.error(request, 'Можно выбрать только один вариант.')
+            return redirect('poll_vote', poll_id=poll_id)
+
+        for choice_id in selected_choices:
+            try:
+                choice = Choice.objects.get(pk=choice_id, poll=poll)
+                choice.votes += 1
+                choice.save()
+            except Choice.DoesNotExist:
+                messages.error(request, f'Некорректный вариант голосования (ID: {choice_id})')
+                return redirect('poll_vote', poll_id=poll_id)
+
+        messages.success(request, 'Ваш голос успешно учтён!')
+        return redirect('votes_page')
+
+    return render(request, 'pages/poll_vote.html', {
+        'poll': poll,
+        'choices': poll.choices.all(),
+    })
 
 def login_page(request: WSGIRequest):
     if request.method == "POST":
@@ -45,6 +74,30 @@ def login_page(request: WSGIRequest):
 
     return render(request, 'registration/login.html')
 
+
+def poll_results_view(request, poll_id):
+    poll = get_object_or_404(Poll, pk=poll_id)
+    choices = poll.choices.all().order_by('-votes')
+    total_votes = sum(choice.votes for choice in choices)
+
+    choices_data = []
+    colors = ['#28a745', '#17a2b8', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14']
+
+    for idx, choice in enumerate(choices):
+        percent = round((choice.votes / total_votes * 100), 1) if total_votes > 0 else 0
+        choices_data.append({
+            'text': choice.text,
+            'votes': choice.votes,
+            'percent': percent,
+            'color': colors[idx % len(colors)]
+        })
+
+    return render(request, 'pages/poll_results.html', {
+        'poll': poll,
+        'total_votes': total_votes,
+        'choices_data': choices_data,
+        'allow_multiple': poll.allow_multiple,
+    })
 
 def registration_page(request: WSGIRequest):
     if request.method == "POST":
@@ -68,61 +121,12 @@ def registration_page(request: WSGIRequest):
 
     return render(request, 'registration/register.html')
 
-
-def vote_1(request, vote_id):
-    try:
-        obj = Votes.objects.get(id=vote_id)
-    except Votes.DoesNotExist:
-        return render(request, '404.html')  # Ошибка, если голосование не найдено
-
-    if request.method == 'POST':
-        selected_choice = request.POST.get('answer')
-
-        if request.user.is_authenticated:
-            user = request.user
-
-        if selected_choice == "red":
-            obj.votes_for += 1
-            soft_obj = Variants(name=obj.title, user=user, vote=obj)
-            soft_obj.save()
-        elif selected_choice == "blue":
-            obj.votes_against += 1
-            soft_obj = Variants(name=obj.title, user=user, vote=obj)
-            soft_obj.save()
-        obj.save()
-        return redirect('http://127.0.0.1:8000/vote_1_results/', vote_id=vote_id)
-
-    return render(request, 'pages/vote_1.html', {'vote': obj})
-
-
-@login_required
-def vote_1_results_page(request):
-    votes = Variants.objects.all()
-    return render(request, 'pages/vote_1_results.html', { 'votes': votes })
-
-
-
-def make_votes(request):
-    if request.method == 'POST':
-        selected_chocice = request.POST.get('answer')
-        obj = Votes.objects.get(id=1)
-        if selected_chocice == "red":
-            obj.votes_for += 1
-        if selected_chocice == "blue":
-            obj.votes_against += 1
-        obj.save()
-    return render(request, 'pages/make_votes.html')
-
-
-
-
 def make_votes_page(request):
     if request.method == "POST":
         question = request.POST.get("question", "").strip()
         selection_type = request.POST.get("selection_type", "single")
         raw_options = request.POST.getlist("options[]")
 
-        # Убираем пустые строки
         options = [opt.strip() for opt in raw_options if opt.strip()]
 
         if not question:
@@ -133,7 +137,6 @@ def make_votes_page(request):
             error = None
 
         if error:
-            # Вернём форму с ошибкой и уже введёнными данными
             context = {
                 "error_message": error,
                 "question_value": question,
@@ -142,17 +145,13 @@ def make_votes_page(request):
             }
             return render(request, "pages/make_votes_page.html", context)
 
-        # Создаём опрос
         poll = Poll.objects.create(
             question=question,
             allow_multiple=(selection_type == "multiple"),
         )
-        # Создаём варианты
         for text in options:
             Choice.objects.create(poll=poll, text=text)
 
-        # После сохранения можно отправить на страницу со списком опросов
-        return redirect("votes_page")  # имя URL см. ниже
+        return redirect("votes_page")
 
-    # GET-запрос — просто показать пустую форму
     return render(request, "pages/make_votes_page.html")
