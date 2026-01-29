@@ -11,6 +11,7 @@ Welcome to sv's documentation!
    :caption: Contents:
 
    views.rst
+   user.rst
 
 
 
